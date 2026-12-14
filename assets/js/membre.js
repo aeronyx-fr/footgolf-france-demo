@@ -122,5 +122,42 @@
     const a = document.createElement('a'); a.download = 'carte-footgolf-2026.png'; a.href = c.toDataURL('image/png'); a.click();
   });
 
+  /* ---------- menu des clubs (fait maison, compact) ---------- */
+  const C = window.FG_CLUBS || [], cin = $('#club'), clist = $('#cbx-list'), cx = $('.cbx-x');
+  if (cin && clist) {
+    const nrm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    let items = [], act = -1;
+    const hi = (t, q) => { if (!q) return esc(t); const i = nrm(t).indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+    function open() {
+      const q = nrm(cin.value.trim());
+      items = [{ n: '', c: 'Pas de club, je joue en individuel' }].concat(C.filter((k) => !q || nrm(k.n).includes(q) || nrm(k.c).includes(q)));
+      if (q) items = items.slice(1);
+      act = -1;
+      clist.innerHTML = items.length ? items.map((k, i) => `<li role="option" id="cbo-${i}" data-i="${i}" aria-selected="false"${k.n ? '' : ' class="free"'}><b>${k.n ? hi(k.n, q) : 'Joueur libre'}</b><small>${hi(k.c, q)}</small></li>`).join('') : '<li class="none">Aucun club trouvé : votre texte sera écrit tel quel sur la carte.</li>';
+      clist.hidden = false; cin.setAttribute('aria-expanded', 'true'); $('#cbx').classList.add('open');
+    }
+    function close() { clist.hidden = true; cin.setAttribute('aria-expanded', 'false'); cin.removeAttribute('aria-activedescendant'); $('#cbx').classList.remove('open'); }
+    function pick(i) { const k = items[i]; if (!k) return; cin.value = k.n; cx.hidden = !k.n; close(); update(); }
+    function move(d) {
+      const lis = [...clist.querySelectorAll('li[data-i]')]; if (!lis.length) return;
+      act = (act + d + lis.length) % lis.length;
+      lis.forEach((li, i) => li.setAttribute('aria-selected', i === act));
+      cin.setAttribute('aria-activedescendant', lis[act].id); lis[act].scrollIntoView({ block: 'nearest' });
+    }
+    cin.addEventListener('focus', open);
+    cin.addEventListener('click', () => { if (clist.hidden) open(); });
+    cin.addEventListener('input', () => { cx.hidden = !cin.value; open(); });
+    cin.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (clist.hidden) open(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Enter' && !clist.hidden) { e.preventDefault(); e.stopPropagation(); if (act >= 0) pick(act); else close(); }
+      else if (e.key === 'Escape') { close(); }
+    });
+    clist.addEventListener('mousedown', (e) => e.preventDefault());
+    clist.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) pick(+li.dataset.i); });
+    cin.addEventListener('blur', () => setTimeout(close, 120));
+    cx.addEventListener('click', () => { cin.value = ''; cx.hidden = true; update(); cin.focus(); });
+  }
+
   renderPlans(); update(); shown.set($('#total'), total());
 })();

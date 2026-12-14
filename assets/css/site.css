@@ -687,8 +687,8 @@ select.sel{padding:.65rem 2rem .65rem .9rem;border:1px solid var(--ligne);backgr
 .demo-badge{position:fixed;left:12px;bottom:12px;z-index:95;margin:0;background:var(--or);color:var(--nuit);font-weight:700;font-size:.78rem;line-height:1.3;padding:.45rem .75rem;max-width:calc(100vw - 90px);box-shadow:0 6px 20px rgba(8,20,49,.3);pointer-events:none}
 
 /* ---------- Carte de membre : la carte se construit en direct ---------- */
-.mb{position:relative;background:var(--nuit);color:#fff;overflow:hidden;overflow:clip;padding:150px 0 clamp(3rem,7vw,6rem)}
-.mb-bg{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(100deg,rgba(255,255,255,.028) 0 90px,transparent 90px 180px),radial-gradient(70% 80% at 78% 45%,rgba(35,71,217,.35),transparent 70%)}
+.mb{position:relative;z-index:2;background:var(--nuit);color:#fff;overflow-x:hidden;overflow-x:clip;overflow-y:visible;padding:150px 0 clamp(3rem,7vw,6rem)}
+.mb-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:repeating-linear-gradient(100deg,rgba(255,255,255,.028) 0 90px,transparent 90px 180px),radial-gradient(70% 80% at 78% 45%,rgba(35,71,217,.35),transparent 70%)}
 .mb-bg::before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(100deg,transparent 0 180px,rgba(226,182,86,.05) 180px 184px);animation:mow 14s linear infinite}
 @keyframes mow{to{transform:translateX(184px)}}
 .mb-bg span{position:absolute;right:-2vw;bottom:-6vw;font-stretch:62%;font-style:italic;font-weight:900;font-size:clamp(12rem,30vw,30rem);line-height:.8;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.05)}
@@ -840,3 +840,25 @@ select.sel{padding:.65rem 2rem .65rem .9rem;border:1px solid var(--ligne);backgr
 @media (prefers-reduced-motion:reduce){.mb-bg::before{animation:none}.spin{animation:none}}
 .mb .kicker{color:var(--or)}
 [data-finish=tricolore] .face,[data-finish=pelouse] .face{text-shadow:0 1px 8px rgba(8,20,49,.55)}
+/* menu des clubs : liste compacte sous le champ */
+.cbx{position:relative}
+.cbx>label{display:block;font-size:.85rem;font-weight:700;color:#AEB9D8;margin:0 0 .45rem}
+.cbx-in{position:relative}
+.cbx-in input{padding-right:3rem}
+.cbx-in::after{content:"";position:absolute;right:1rem;top:50%;width:9px;height:9px;border-right:2.5px solid #AEB9D8;border-bottom:2.5px solid #AEB9D8;transform:translateY(-70%) rotate(45deg);transition:transform .3s var(--ease);pointer-events:none}
+.cbx.open .cbx-in::after{transform:translateY(-20%) rotate(-135deg)}
+.cbx-x{position:absolute;right:2.4rem;top:50%;transform:translateY(-50%);background:none;border:0;color:#AEB9D8;font-size:1.4rem;line-height:1;cursor:pointer;padding:.2rem .4rem}
+.cbx-x:hover{color:#fff}
+.cbx-list{position:absolute;left:0;right:auto;width:max(100%,min(440px,calc(100vw - 2.4rem)));top:calc(100% + 6px);z-index:20;list-style:none;margin:0;padding:.35rem;max-height:264px;overflow-y:auto;overscroll-behavior:contain;background:#0D1B43;box-shadow:0 24px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.12);border-top:3px solid var(--or);animation:cbxin .22s var(--ease);scrollbar-width:thin;scrollbar-color:#33498A transparent}
+@keyframes cbxin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cbx-list li[data-i]{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.6rem .75rem;cursor:pointer;color:#fff}
+.cbx-list li[data-i] b{font-weight:700;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbx-list li[data-i] small{flex:none;color:#8C99BE;font-size:.8rem;font-weight:600}
+.cbx-list li.free b{font-style:italic}
+.cbx-list li.free{border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:.25rem}
+.cbx-list li[data-i]:hover,.cbx-list li[aria-selected=true]{background:rgba(255,255,255,.09)}
+.cbx-list li[aria-selected=true]{box-shadow:inset 3px 0 0 var(--rouge)}
+.cbx-list mark{background:none;color:var(--or)}
+.cbx-list .none{padding:.7rem .75rem;color:#AEB9D8;font-size:.9rem}
+.mb .fins+.two{margin-top:1.4rem}
+.mb .two+.mb-nav{margin-top:2rem}
