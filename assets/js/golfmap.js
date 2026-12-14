@@ -35,7 +35,7 @@
     box.appendChild(svg); box.appendChild(tipEl);
     function tip(g, node) { const b = box.getBoundingClientRect(), r = node.getBoundingClientRect(); tipEl.textContent = g.name; tipEl.style.left = (r.left + r.width / 2 - b.left) + 'px'; tipEl.style.top = (r.top - b.top) + 'px'; tipEl.classList.add('on'); }
     let vb = [0, 0, F.w, F.h], raf;
-    function view(t) { const s = vb.slice(), t0 = performance.now(); cancelAnimationFrame(raf); const run = (n) => { const k = Math.min(1, (n - t0) / 420), e = 1 - (1 - k) ** 3; vb = s.map((v, i) => v + (t[i] - v) * e); svg.setAttribute('viewBox', vb.join(' ')); svg.style.setProperty('--k', vb[2] / F.w); if (k < 1) raf = requestAnimationFrame(run); }; raf = requestAnimationFrame(run); }
+    function view(t) { const s = vb.slice(), t0 = performance.now(), full = t[2] >= F.w; cancelAnimationFrame(raf); tipEl.classList.remove('on'); if (!full) svg.classList.add('zoomed'); const run = (n) => { const k = Math.min(1, (n - t0) / 420), e = 1 - (1 - k) ** 3; vb = s.map((v, i) => v + (t[i] - v) * e); svg.setAttribute('viewBox', vb.join(' ')); svg.style.setProperty('--k', vb[2] / F.w); if (k < 1) raf = requestAnimationFrame(run); else if (full) svg.classList.remove('zoomed'); }; raf = requestAnimationFrame(run); }
     let you;
     return {
       focus(slug) { Object.values(pins).forEach((p) => p.classList.remove('on')); const g = D.golfs.find((x) => x.slug === slug); if (!g || g.x == null) return; const p = pins[slug]; p.classList.add('on'); p.parentNode.appendChild(p); const w = F.w * .5, h = F.h * .5; view([Math.max(0, Math.min(F.w - w, g.x - w / 2)), Math.max(0, Math.min(F.h - h, g.y - h / 2)), w, h]); },
@@ -80,6 +80,7 @@
   function select(slug, scroll) {
     const g = D.golfs.find((x) => x.slug === slug); if (!g) return; state.sel = slug; history.replaceState(null, '', '#' + slug);
     map.focus(slug); renderList();
+    const li = listEl.querySelector('li.on'); if (li) listEl.scrollTop += li.getBoundingClientRect().top - listEl.getBoundingClientRect().top - 8;
     const dir = g.lat ? `https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.name + ' ' + g.city)}`;
     detail.innerHTML = `<h2>${esc(g.name)}</h2><p class="addr">${esc(g.street)}${g.street ? ', ' : ''}${esc(g.zip)} ${esc(g.city)}</p>
       <div class="chips">${cup.has(g.slug) ? '<span class="chip red">Accueille la FootGolf Cup</span>' : ''}${g.approx ? '<span class="chip dim">Position approximative</span>' : ''}</div>
